@@ -22,4 +22,10 @@ export class Notes
   {
     this.service.search.set((event.target as HTMLInputElement).value)
   }
+
+  protected addTag(noteId:number, input:HTMLInputElement):void
+  {
+    this.service.addTag(noteId, input.value)
+    input.value = ''
+  }
 }

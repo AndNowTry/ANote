@@ -14,6 +14,7 @@ export const appConfig: ApplicationConfig = {
 
 
 export const REACT_APP_URL = 'http://localhost:5173'
+export const API_URL = 'http://localhost:8000'
 
 export function reactNoteUrl(id:number):string
 {

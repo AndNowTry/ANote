@@ -11,6 +11,6 @@ export interface Note
 {
   id: number
   name: string
-  folderId: string | null
+  folderId: string
   tags: string[]
 }

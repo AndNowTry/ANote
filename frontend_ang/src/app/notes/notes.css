@@ -98,3 +98,25 @@ input, button
   padding: 6px 10px;
   font: inherit;
 }
+.error
+{
+  color: #c62828;
+  margin: 0 0 8px;
+}
+.chip .x
+{
+  border: 0;
+  background: transparent;
+  padding: 0 0 0 4px;
+  cursor: pointer;
+  color: #777;
+  font-size: 12px;
+}
+.tag-input
+{
+  width: 80px;
+  padding: 0 8px;
+  font-size: 12px;
+  border: 1px dashed #bbb;
+  border-radius: 999px;
+}

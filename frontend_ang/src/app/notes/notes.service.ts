@@ -1,20 +1,59 @@
 import {computed, inject, Injectable, signal} from '@angular/core'
 import {FoldersService} from '../folders/folders.service'
 import {Note} from '../models'
+import {weekId} from '../folders/week'
+import {HttpClient} from '@angular/common/http'
+import {API_URL} from '../app.config';
+
+
+interface NoteDto
+{
+  id: number
+  name: string
+  start_time: string
+}
+
+type ServerNote = Omit<Note, 'tags'>
+
+
+function parseServerDate(value:string):Date
+{
+  return new Date(/Z|[+-]\d\d:\d\d$/.test(value) ? value : `${value}Z`)
+}
+
+function toServerNote(dto:NoteDto):ServerNote
+{
+  return {
+    id: dto.id,
+    name: dto.name,
+    folderId: weekId(parseServerDate(dto.start_time)),
+  }
+}
 
 
 @Injectable({providedIn: 'root'})
 export class NotesService
 {
+  private readonly http = inject(HttpClient)
   private readonly foldersService = inject(FoldersService)
 
   readonly search = signal('')
   readonly selectedTags = signal<string[]>([])
+  readonly loading = signal(false)
+  readonly error = signal('')
 
-  readonly highlightedId = signal<number | null>(this.readNoteParam())
+  readonly highlightedId = signal<number|null>(this.readNoteParam())
 
-  private readonly all = signal<Note[]>(this.mock())
+  private readonly serverNotes = signal<ServerNote[]>([])
 
+  private readonly tagsById = signal<Record<number, string[]>>({})
+
+  private readonly all = computed<Note[]>(() =>
+    this.serverNotes().map((note) => ({
+      ...note,
+      tags: this.tagsById()[note.id] ?? []
+    })),
+  )
 
   readonly tags = computed(() => [...new Set(this.all().flatMap((note) => note.tags))].sort())
 
@@ -32,7 +71,50 @@ export class NotesService
   })
 
 
-  toggleTag(tag: string):void
+  constructor() {
+    this.reload()
+  }
+
+
+  reload():void
+  {
+    this.loading.set(true)
+    this.error.set('')
+
+    this.http.get<NoteDto[]>(`${API_URL}/get_notes`).subscribe({
+      next: (notes) => {
+        this.serverNotes.set(notes.map(toServerNote))
+        this.loading.set(false)
+      },
+      error: () => {
+        this.error.set('Не удалось загрузить заметки, проверь бэк и CORS')
+        this.loading.set(false)
+      },
+    })
+  }
+
+  addTag(noteId:number, tag:string):void
+  {
+    const clean = tag.trim().toLowerCase()
+    if (!clean) return
+
+    this.tagsById.update((map) => {
+      const current = map[noteId] ?? []
+      return current.includes(clean) ? map : {...map, [noteId]: [...current, clean]}
+    })
+  }
+
+  removeTag(noteId:number, tag:string):void
+  {
+    this.tagsById.update((map) => ({...map, [noteId]: (map[noteId] ?? []).filter((t) => t !== tag)}))
+
+    if (!this.all().some((note) => note.tags.includes(tag)))
+    {
+      this.selectedTags.update((tags) => tags.filter((t) => t !== tag))
+    }
+  }
+
+  toggleTag(tag:string):void
   {
     this.selectedTags.update((tags) =>
       tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag],
@@ -47,55 +129,10 @@ export class NotesService
   }
 
 
-  private mock():Note[]
-  {
-    const folders = this.foldersService.folders()
-    const folderAt = (index: number): string | null => folders[index % folders.length]?.id ?? null
-
-    return [
-      {
-        id: 1,
-        name: 'Созвон с командой',
-        folderId: folderAt(0),
-        tags: ['работа']
-      },
-      {
-        id: 2,
-        name: 'Купить продукты',
-        folderId: folderAt(0),
-        tags: ['личное', 'срочно']
-      },
-      {
-        id: 3,
-        name: 'Ревью PR',
-        folderId: folderAt(1),
-        tags: ['работа', 'срочно']
-      },
-      {
-        id: 4,
-        name: 'План на неделю',
-        folderId: folderAt(1),
-        tags: ['работа', 'идеи']
-      },
-      {
-        id: 5,
-        name: 'Идеи для проекта',
-        folderId: folderAt(2),
-        tags: ['идеи']
-      },
-      {
-        id: 6,
-        name: 'Отчет по спринту',
-        folderId: folderAt(3),
-        tags: ['работа']
-      },
-    ]
-  }
-
   private readNoteParam():number|null
   {
     const value = new URLSearchParams(window.location.search).get('note')
-    const id = value === null ? NaN : Number(value)
+    const id = value ? Number(value) : NaN
 
     return Number.isInteger(id) ? id : null
   }

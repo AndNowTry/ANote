@@ -15,6 +15,13 @@
     >
       Сбросить
     </button>
+    <button
+      type="button"
+      (click)="service.reload()"
+      [disabled]="service.loading()"
+    >
+      Обновить
+    </button>
   </div>
 
   <div class="tags">
@@ -31,6 +38,11 @@
     }
   </div>
 
+  @if (service.error())
+  {
+    <p class="error">{{ service.error() }}</p>
+  }
+
   <ul class="list">
     @for (note of service.notes(); track note.id)
     {
@@ -39,11 +51,12 @@
         [class.highlight]="service.highlightedId() === note.id"
       >
         <div class="head">
-          <div class="name grow">{{ note.name }}</div>
+          <div class="name grow">{{ note.name || '(без названия)' }}</div>
           <a
             class="open"
             [href]="reactUrl(note.id)"
-            target="_blank" rel="noopener"
+            target="_blank"
+            rel="noopener"
           >
             Открыть в React
           </a>
@@ -52,14 +65,30 @@
         <div class="tags">
           @for (tag of note.tags; track tag)
           {
-            <span class="chip small">{{ tag }}</span>
+            <span class="chip small">
+              {{ tag }}
+              <button
+                type="button"
+                class="x"
+                (click)="service.removeTag(note.id, tag)"
+                aria-label="Убрать тег"
+              >
+                x
+              </button>
+            </span>
           }
+          <input
+            #tagInput
+            class="tag-input"
+            placeholder="+ тег"
+            (keydown.enter)="addTag(note.id, tagInput)"
+          >
         </div>
       </li>
     }
     @empty
     {
-      <li class="empty">Ничего не найдено</li>
+      <li class="empty">{{ service.loading() ? 'Загрузка...' : 'Ничего не найдено' }}</li>
     }
   </ul>
 </section>
