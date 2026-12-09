@@ -93,6 +93,7 @@ def get_notes(params: Annotated[GetNotesParams, Depends()], session: SqlSession)
                 "color": note.color,
                 "start_time": note.start_time,
                 "end_time": note.end_time,
+                "important": note.important,
                 "status": note.status,
                 "is_expired": note.end_time < datetime.utcnow(),
                 "history": histories_by_note.get(note.id, []),
@@ -123,9 +124,7 @@ def modify_note(params:ModifyNoteParams, session:SqlSession):
     try:
         note = session.get(Note, params.id)
 
-        if (note is None or
-            note.status == Note.NoteStatus.DELETE or
-                note.status == Note.NoteStatus.HISTORY):
+        if (note is None or note.status == Note.NoteStatus.DELETE or note.status == Note.NoteStatus.HISTORY):
             raise HTTPException(status_code=404, detail="Note not found")
 
         old_history_note = Note(**note.model_dump(exclude={"id"}))
@@ -230,6 +229,7 @@ def get_history(params:GetHistoryParams, session:SqlSession):
                 "color":note.color,
                 "start_time":note.start_time,
                 "end_time":note.end_time,
+                "important":note.important,
             }
 
         return [

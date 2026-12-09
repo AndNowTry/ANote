@@ -16,7 +16,9 @@ class Note(SQLModel, table=True):
     color:str
     start_time:datetime
     end_time:datetime
+    important:bool = Field(default=False)
     status:NoteStatus = Field(default=NoteStatus.EXISTS)
+    
 
 
 class History(SQLModel, table=True):

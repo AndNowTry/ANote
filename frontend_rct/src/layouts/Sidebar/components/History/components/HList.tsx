@@ -1,4 +1,4 @@
-import {Box, List, ListItemButton, ListItemText, Typography} from "@mui/material"
+import {Alert, Button, Box, List, ListItemButton, ListItemText, Typography} from "@mui/material"
 import {FIELD_LABELS, formatDateTime} from "../scripts/diff.ts"
 import {useHistoryStore} from "../scripts/historyStory.ts"
 import {useTranslation} from "react-i18next"
@@ -15,6 +15,9 @@ export function HList()
     const loading = useHistoryStore((state) => state.loading)
     const select = useHistoryStore((state) => state.select)
 
+    const error = useHistoryStore((state) => state.error)
+    const load = useHistoryStore((state) => state.load)
+
     return (
         <>
             <Box sx={{
@@ -23,6 +26,24 @@ export function HList()
                 flexDirection:"column",
                 gap:2,
             }}>
+                {loading && (
+                    <Typography variant="body2" color="text.secondary">
+                        {t("Loading...")}
+                    </Typography>
+                )}
+
+                {error && !loading && (
+                    <Alert severity="error">
+                        {t("Failed to load history")}
+
+                        <Box>
+                            <Button color="inherit" size="small" onClick={() => void load()}>
+                                {t("Retry")}
+                            </Button>
+                        </Box>
+                    </Alert>
+                )}
+
                 {items.length === 0 && !loading && (
                     <Typography
                         variant="body2"

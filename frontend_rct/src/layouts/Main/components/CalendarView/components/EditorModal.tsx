@@ -55,6 +55,11 @@ export function EditorModal({ api }: { api: CalendarInstanceApi })
                 label: t("Color"),
                 options: PALETTE.map(({ id, label }) => ({ id, label })),
             },
+            {
+                comp: "checkbox",
+                key: "important",
+                label: t("Important"),
+            },
         ],
         [t, i18n.language]
     )

@@ -4,6 +4,7 @@ export type NoteSnapshot = {
     color:string
     start:Date
     end:Date
+    important:boolean
 }
 
 export type FieldName = "name"|"description"|"color"|"start"|"end"
