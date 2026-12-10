@@ -2,6 +2,7 @@ import {Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextFiel
 import {FIELD_LABELS, formatDateTime, type FieldChange} from "../scripts/diff.ts"
 import {useHistoryStore} from "../scripts/historyStory.ts"
 import {useTranslation} from "react-i18next";
+import { ImportantStar } from "../../../../Main/components/CalendarView/components/ImportantStar.tsx"
 
 
 
@@ -74,7 +75,7 @@ export function HDiffDialog()
             {item && (
                 <>
                     <DialogTitle>
-                        {item.next.name || "(untitled)"}
+                        {item.next.important && <ImportantStar />} {item.next.name || "(untitled)"}
 
                         <Typography
                             variant="body2"

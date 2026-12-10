@@ -56,6 +56,10 @@ export const ru = {
         "Close": "Закрыть",
         "Title": "Название",
         "Start": "Начало",
-        "End": "Конец"
+        "End": "Конец",
+        "Important": "Важная",
+        "Loading...": "Загрузка...",
+        "Retry": "Повторить",
+        "Failed to load history": "Не удалось загрузить историю"
     },
 }

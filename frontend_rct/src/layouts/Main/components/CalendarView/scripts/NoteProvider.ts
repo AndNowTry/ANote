@@ -11,6 +11,7 @@ type NoteRecord = {
     color: string | null
     start_time: string
     end_time: string
+    important: boolean
 }
 
 
@@ -29,6 +30,7 @@ function noteToEvent(note:NoteRecord):CalendarEvent
         color: note.color ?? "blue",
         start: dateFromServer(note.start_time),
         end: dateFromServer(note.end_time),
+        important: note.important,
     }
 }
 
@@ -43,6 +45,7 @@ function noteToPayload(event:Record<string,any>={}):Record<string,unknown>
     if ("color" in event) payload.color = event.color
     if (event.start) payload.start_time = dateToServer(event.start)
     if (event.end) payload.end_time = dateToServer(event.end)
+    if ("important" in event) payload.important = event.important
 
     return payload
 }

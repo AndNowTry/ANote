@@ -44,6 +44,7 @@ export type HistoryItem = {
 type HistoryState = HistoryFilters & {
     items:HistoryItem[]
     loading:boolean
+    error:string|null
     selected:HistoryItem|null
     setFilters:(patch: Partial<HistoryFilters>) => void
     select:(item: HistoryItem | null) => void
@@ -57,6 +58,7 @@ type NoteDto = {
     color:string
     start_time:string
     end_time:string
+    important:boolean
 }
 
 type HistoryDto = {
@@ -77,6 +79,7 @@ function toSnapshot(note:NoteDto):NoteSnapshot
         color:note.color,
         start:fromServer(note.start_time),
         end:fromServer(note.end_time),
+        important:note.important
     }
 }
 
@@ -102,6 +105,10 @@ function hasChanges(item:HistoryItem):boolean
     return item.changes.length > 0
 }
 
+function errorMessage(error:unknown):string
+{
+    return error instanceof Error ? error.message : "Unknown error"
+}
 
 
 
@@ -111,6 +118,7 @@ let lastRequest = 0
 export const useHistoryStore = create<HistoryState>((set, get) => ({
     items:[],
     loading:false,
+    error:null,
     selected:null,
     search:"",
     dateFrom:"",
@@ -136,28 +144,37 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
         const { search, dateFrom, dateTo, sort } = get()
         const requestId = ++lastRequest
 
-        set({loading: true})
+        set({loading: true, error: null})
 
         try
         {
-            const { data } = await api.post<HistoryDto[]>("/get_history", {
-                search_line:search.trim() || undefined,
-                start_time:dateFrom ? toServer(dayStart(dateFrom, 0)) : undefined,
-                end_time:dateTo ? toServer(dayStart(dateTo, 1)) : undefined,
-                sort_by:sort.startsWith("name") ? "name" : "time",
-                descending:sort.endsWith("desc"),
+            const BASE_URL = import.meta.env.VITE_API_URL
+
+            const response = await fetch(`${BASE_URL}/get_history`, {
+                method:"POST",
+                headers:{"Content-Type": "application/json"},
+                body:JSON.stringify({
+                    search_line:search.trim() || undefined,
+                    start_time:dateFrom ? toServer(dayStart(dateFrom, 0)) : undefined,
+                    end_time:dateTo ? toServer(dayStart(dateTo, 1)) : undefined,
+                    sort_by:sort.startsWith("name") ? "name" : "time",
+                    descending:sort.endsWith("desc"),
+                }),
             })
 
-            if(requestId !== lastRequest)
+            if(!response.ok)
             {
-                return
+                throw new Error(`${response.status} ${response.statusText}`)
             }
 
+            const data = await response.json() as HistoryDto[]
+            
             set({items:data.map(toItem).filter(hasChanges)})
         }
         catch (error)
         {
             console.error("Load history error:", error)
+            set({error: errorMessage(error)})
         }
         finally
         {
@@ -178,6 +195,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
         catch(error)
         {
             console.error("Delete history error:", error)
+            set({error: errorMessage(error)})
         }
     },
 }))

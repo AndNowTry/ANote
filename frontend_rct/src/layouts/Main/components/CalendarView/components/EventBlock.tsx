@@ -1,5 +1,6 @@
 import {Box} from "@mui/material"
 import {type CalendarEvent, type EventContentMode} from "@svar-ui/react-calendar"
+import {ImportantStar} from "../components/ImportantStar"
 
 
 
@@ -16,7 +17,10 @@ export function EventBlock({ event, mode }: { event: CalendarEvent; mode: EventC
                 overflowWrap: "anywhere",
             }}
         >
-            <strong>{event.text}</strong>
+            <strong>
+                {event.important && <ImportantStar />} {event.text}
+            </strong>
+
             {event?.description && <span>{event.description}</span>}
         </Box>
     )

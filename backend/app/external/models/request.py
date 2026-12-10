@@ -19,6 +19,7 @@ class AddNoteParams(BaseModel):
     color:str
     start_time:datetime
     end_time:datetime
+    important:bool = False
 
 
 class ModifyNoteParams(BaseModel):
@@ -28,6 +29,7 @@ class ModifyNoteParams(BaseModel):
     color:str|None = None
     start_time:datetime|None = None
     end_time:datetime|None = None
+    important:bool|None = None
 
     @model_validator(mode="after")
     def check_at_least_one(self):
