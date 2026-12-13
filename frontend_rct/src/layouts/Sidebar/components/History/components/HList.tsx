@@ -1,7 +1,8 @@
-import {Alert, Button, Box, List, ListItemButton, ListItemText, Typography} from "@mui/material"
+import {Alert, Button, Box, List, ListItemButton, ListItemText, Typography, LinearProgress} from "@mui/material"
 import {FIELD_LABELS, formatDateTime} from "../scripts/diff.ts"
 import {useHistoryStore} from "../scripts/historyStory.ts"
 import {useTranslation} from "react-i18next"
+import {ImportantStar} from "../../../../Main/components/CalendarView/components/ImportantStar.tsx"
 
 
 
@@ -26,13 +27,11 @@ export function HList()
                 flexDirection:"column",
                 gap:2,
             }}>
-                {loading && (
-                    <Typography variant="body2" color="text.secondary">
-                        {t("Loading...")}
-                    </Typography>
-                )}
+                <Box sx={{height: 4}}>
+                    {loading && <LinearProgress aria-label={t("Loading...")} />}
+                </Box>
 
-                {error && !loading && (
+                {error && (
                     <Alert severity="error">
                         {t("Failed to load history")}
 
@@ -57,7 +56,7 @@ export function HList()
                     dense
                     disablePadding
                     sx={{
-                        maxHeight: "calc(100vh - 380px)",
+                        maxHeight: "calc(100vh - 400px)",
                         overflowY: "auto"
                 }}>
                     {items.map((item) => (
@@ -66,7 +65,7 @@ export function HList()
                             onClick={() => select(item)}
                         >
                             <ListItemText
-                                primary={item.next.name || "(untitled)"}
+                                primary={<>{item.next.important && <ImportantStar />} {item.next.name || "(untitled)"}</>}
                                 secondary={
                                     `${formatDateTime(item.updateTime)} | ` +
                                     item.changes.map((change) => t(FIELD_LABELS[change.field])).join(", ")

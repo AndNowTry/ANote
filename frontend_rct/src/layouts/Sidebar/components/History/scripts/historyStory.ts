@@ -144,7 +144,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
         const { search, dateFrom, dateTo, sort } = get()
         const requestId = ++lastRequest
 
-        set({loading: true, error: null})
+        set({loading: true})
 
         try
         {
@@ -168,8 +168,8 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
             }
 
             const data = await response.json() as HistoryDto[]
-            
-            set({items:data.map(toItem).filter(hasChanges)})
+
+            set({items:data.map(toItem).filter(hasChanges), error:null})
         }
         catch (error)
         {
